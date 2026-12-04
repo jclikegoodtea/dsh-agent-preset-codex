@@ -1,0 +1,53 @@
+{
+  "name": "dsh-agent-preset-codex",
+  "version": "0.1.1",
+  "type": "module",
+  "description": "Codex 行为版 Agent 预设：先动手后汇报、不自造阻塞、授权即执行；工具集在 standard 上精简，工具描述保持官方默认",
+  "license": "MIT",
+  "author": "JClikeGoodTea",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jclikegoodtea/dsh-agent-preset-codex.git"
+  },
+  "homepage": "https://github.com/jclikegoodtea/dsh-agent-preset-codex#readme",
+  "bugs": {
+    "url": "https://github.com/jclikegoodtea/dsh-agent-preset-codex/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-preset",
+    "deepseek-harness",
+    "agent-preset",
+    "codex"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./prompt-text.js": "./prompt-text.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "prompt-text.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "verify.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "verify": "node verify.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

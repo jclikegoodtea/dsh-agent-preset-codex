@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Codex behavior preset",
+    "description": "Adds an Agent preset that works the way Codex does: act first and report after, never invent a blocker, never re-ask for permission already granted. Tools match the DSH 0.2.2 standard preset without scheduled tasks, workflows, and subagent forks; tool descriptions and compaction stay official."
+  }
+}
