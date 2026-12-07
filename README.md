@@ -1,6 +1,6 @@
 # dsh-agent-preset-codex
 
-> 版本 0.1.1 ｜ 面向 DeepSeek Harness 0.2.2-rc.x ｜ MIT ｜ 源码：<https://github.com/jclikegoodtea/dsh-agent-preset-codex>
+> 版本 0.1.2 ｜ 面向 DeepSeek Harness 0.2.2-rc.x（不支持 0.2.3-alpha.*）｜ MIT ｜ 源码：<https://github.com/jclikegoodtea/dsh-agent-preset-codex>
 
 给 DeepSeek Harness 增加一个 **「Codex 行为版」Agent 预设**：选中它，模型按这套作业方式来——先动手、后汇报，不自造阻塞，已授权的动作不再追问——而 DSH 的工具、工具描述、压缩策略、Plan Mode 全部保持官方原样。
 
@@ -59,7 +59,8 @@ dsh plugin --profile desktop add dsh-agent-preset-codex
 
 ## 兼容性
 
-- `engines.dsh`: `>=0.2.2-rc.1 <0.3.0`。
+- `engines.dsh`: `>=0.2.2-rc.1 <0.2.3-0`，即官网发布的 **0.2.2-rc.x** 这条稳定线。
+- **不支持 `0.2.3-alpha.*`**。从 `0.2.3-alpha.3` 起，宿主不再发布 `@deepseek-ai/dsh-tool-office`，模型侧 Office 工具改由 `@deepseek-ai/dsh-tool-document` 提供；本预设的清单按 0.2.2 写，那一行在 alpha 上解析不到，而 `config.plugins` 是整体替换语义，一行失败整组预设就挂不上——表现是模式选择器里静默消失，日志里什么都没有。alpha 线的包名仍在频繁变动，暂不适配；等 0.2.3 正式线发布后再更新清单。
 - 预设的 `config.plugins` 在 DSH 里是**整体替换**语义，所以清单必须自带全套。清单按 DSH 0.2.2 抄写：DSH 升级后若新增了工具，本预设**不会**自动获得，需要更新 `cordis.patch.yml` 的清单，或先切回 standard。
 - 面向 desktop / web profile。headless profile 没有 Office 服务时，`tool-office` 可能挂载失败；纯终端用途请改用 standard。
 
@@ -114,6 +115,6 @@ dsh plugin --profile desktop remove dsh-agent-preset-codex
 
 `dsh-agent-preset-codex` adds one Agent preset to DeepSeek Harness. The preset swaps the deployment persona section for a behaviour prompt built on the working conventions a self-driving coding agent such as Codex is designed around, and blanks the harness identity line; DSH tool descriptions, compaction, and plan mode stay untouched. The tool list mirrors the DSH 0.2.2 `standard` preset without scheduled tasks, workflows, and subagent forks.
 
-Install with `dsh plugin --profile desktop add dsh-agent-preset-codex`, restart DSH, then pick "Codex 行为版" in Settings → Agent presets from a blank session. No runtime dependencies, no build step, no local paths. Requires DSH `>=0.2.2-rc.1 <0.3.0`.
+Install with `dsh plugin --profile desktop add dsh-agent-preset-codex`, restart DSH, then pick "Codex 行为版" in Settings → Agent presets from a blank session. No runtime dependencies, no build step, no local paths. Requires DSH `>=0.2.2-rc.1 <0.2.3-0`, the 0.2.2-rc.x line shipped on the official download page. `0.2.3-alpha.*` is not supported: from `0.2.3-alpha.3` the host stopped publishing `@deepseek-ai/dsh-tool-office` and renamed the model-facing Office tools to `@deepseek-ai/dsh-tool-document`, so this preset's list cannot activate there and the preset silently drops out of the selector.
 
 The prompt is a behavioural rewrite rather than a copy: it keeps the conventions a self-driving coding agent such as Codex is built on, restated in the same sense for DSH's tool set, with no third-party prompt text reproduced. Day-to-day it feels close to working in Codex — fewer round trips, fewer half-finished results — but that is an impression, not a measured result; controlled tests have not been run yet.
