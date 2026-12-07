@@ -1,11 +1,11 @@
 /**
  * The behavioral system prompt this preset installs.
  *
- * Original text, written for this package. It targets the same behaviour a
- * "act first, report after" coding agent needs — finish the task, do not invent
+ * Behavioural rewrite of the working conventions a self-driving coding agent
+ * such as Codex is built around — act first and report after, invent no
  * blockers, do not re-ask for authority already given, check the result before
- * claiming it — but every sentence here is authored here, and no upstream prompt
- * text is reproduced.
+ * claiming it. Restated in the same sense for DSH's tool set, with no
+ * third-party prompt text reproduced.
  *
  * Structure and tool names follow DeepSeek Harness: read/write/edit, glob/grep,
  * pwsh, jobs, todo, subagent, ask_user_question.

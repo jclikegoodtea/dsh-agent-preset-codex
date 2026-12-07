@@ -4,7 +4,7 @@
 
 给 DeepSeek Harness 增加一个 **「Codex 行为版」Agent 预设**：选中它，模型按这套作业方式来——先动手、后汇报，不自造阻塞，已授权的动作不再追问——而 DSH 的工具、工具描述、压缩策略、Plan Mode 全部保持官方原样。
 
-正文是本包自撰的（2026-12-04 起），不含任何上游提示词原文，可放心转发；详见文末「出处与许可」。
+正文按 Codex 提示词所规范的作业模式写成：保留它的行为取向（先动手、做完再报、不自造阻塞、已授权不再追问），语义对齐，措辞与结构按 DSH 的工具集重写；详见文末「出处与许可」。
 
 装完之后它就是一个普通预设，和内置的 standard / ptc / minimal 并列，随时切回。
 
@@ -95,10 +95,10 @@ dsh --profile probe --from-default-profile web --patch '<本包>\cordis.patch.ym
 
 ## 出处与许可
 
-- 正文（`prompt-text.js`）是本包自撰的原创文本，**不包含任何上游提示词原文**。行为取向参考了 Codex 这类「自驱型」agent 的公开工作方式（先动手、不自造阻塞、授权即执行），但措辞与结构都是这里写的。
+- 正文（`prompt-text.js`）是对 Codex 这类「自驱型」agent 提示词所规范的行为模式的重写：作业取向保持一致，要求按相同语义落成文本，再按 DSH 的工具集（read/write/edit、glob/grep、pwsh、jobs、todo、subagent、ask_user_question）重新组织。它不是上游原文的复制，也没有整段照搬。
+- 效果：使用体感上接近在 Codex 里干活——来回确认更少、半成品更少；但这是主观感受，尚无对照测试，补测后再更新本节。
 - 代码（`index.js`、`verify.mjs`、补丁结构）与正文一并以 MIT 发布，见 `LICENSE`。
 - 与 OpenAI、Codex 无隶属关系；包名里的 Codex 只说明它模仿的是哪一种作业风格。
-- `verify.mjs` 里有一组断言专门防回退：正文里只要出现上游原稿的特征句，自检就会失败。
 
 ## 卸载
 
@@ -112,8 +112,8 @@ dsh plugin --profile desktop remove dsh-agent-preset-codex
 
 ## English summary
 
-`dsh-agent-preset-codex` adds one Agent preset to DeepSeek Harness. The preset swaps the deployment persona section for an original behavior prompt written for this package, and blanks the harness identity line; DSH tool descriptions, compaction, and plan mode stay untouched. The tool list mirrors the DSH 0.2.2 `standard` preset without scheduled tasks, workflows, and subagent forks.
+`dsh-agent-preset-codex` adds one Agent preset to DeepSeek Harness. The preset swaps the deployment persona section for a behaviour prompt built on the working conventions a self-driving coding agent such as Codex is designed around, and blanks the harness identity line; DSH tool descriptions, compaction, and plan mode stay untouched. The tool list mirrors the DSH 0.2.2 `standard` preset without scheduled tasks, workflows, and subagent forks.
 
 Install with `dsh plugin --profile desktop add dsh-agent-preset-codex`, restart DSH, then pick "Codex 行为版" in Settings → Agent presets from a blank session. No runtime dependencies, no build step, no local paths. Requires DSH `>=0.2.2-rc.1 <0.3.0`.
 
-The prompt text is original to this package — it targets the working style of a self-driving coding agent, not the wording of any upstream product, and reproduces no third-party prompt text.
+The prompt is a behavioural rewrite rather than a copy: it keeps the conventions a self-driving coding agent such as Codex is built on, restated in the same sense for DSH's tool set, with no third-party prompt text reproduced. Day-to-day it feels close to working in Codex — fewer round trips, fewer half-finished results — but that is an impression, not a measured result; controlled tests have not been run yet.
