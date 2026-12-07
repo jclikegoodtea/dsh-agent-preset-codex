@@ -14,7 +14,7 @@
 
 | 系统提示的段 | 本预设 |
 |---|---|
-| `deployment:persona-prefix`（部署人设） | 换成本包自撰的行为提示词，约 8.7 KB（118 行） |
+| `deployment:persona-prefix`（部署人设） | 换成按 Codex 作业约定重写的行为提示词，约 8.7 KB（118 行） |
 | `harness:identity`（"You are an AI agent powered by …"） | 置空，避免与新提示词重复 |
 | 工具描述 | 不动 |
 | 压缩策略 | 不动 |
