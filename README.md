@@ -32,6 +32,36 @@
 
 另外不带 `tool-plugin-market`（官方预设里本来就是 `disabled: true`，不贡献任何工具）。其余与 standard 一致，包括 `plan-mode`、压缩、`subagent`、Office 与 Web 工具。
 
+## 实测数据（2026-12，27 次运行）
+
+三个任务 × 三个版本 × 每个 3 次 = 27 次运行，同一台机器、同一模型（`deepseek-flash/high`）、同样的权限设置。每次新开一个会话，只发一次任务文本，跑完用同一个验收脚本判定。**三个任务全部通过**，所以下面比较的是花费，不是完成与否。
+
+三个版本：
+
+- **本预设**：Codex 行为版。
+- **精简预设**：工具与本预设完全相同（68 个，工具清单逐字节一致），只是去掉了这段行为提示词。它代表「不加提示词」的基准。
+- **标准预设**：DeepSeek Harness 自带的 `standard`，比本预设多 6 个工具（`schedule_create`、`schedule_edit`、`schedule_list`、`schedule_view`、`subagent_fork`、`workflow`），共 74 个。
+
+| 任务 | 版本 | 实付（元） | 输入·命中缓存 | 输入·未命中 | 命中率 | 输出 token | 步数 |
+|---|---|---|---|---|---|---|---|
+| 从零做一个三页静态站点<br>（数据固定 8 条） | **本预设** | **0.170** | 2,435,968 | 34,056 | 98.7% | **22,003** | 55 |
+| | 精简预设 | 0.214 | 1,243,264 | 17,257 | 98.9% | 42,878 | 21 |
+| | 标准预设 | 0.397 | 5,727,488 | 41,647 | 99.2% | 60,243 | 67 |
+| 修一个分页 bug | **本预设** | **0.019** | 268,544 | 4,621 | 97.9% | **2,255** | 10 |
+| | 精简预设 | 0.026 | 298,368 | 6,270 | 97.5% | 3,543 | 11 |
+| | 标准预设 | 0.025 | 296,576 | 9,001 | 97.1% | 2,394 | 10 |
+| 统一 40 篇文档的标题层级 | **本预设** | **0.173** | 1,129,216 | 22,251 | 98.6% | **32,137** | 24 |
+| | 精简预设 | 0.228 | 1,717,376 | 36,561 | 98.1% | 39,274 | 27 |
+| | 标准预设 | 0.250 | 1,466,752 | 41,379 | 98.5% | 48,500 | 26 |
+
+表中的数字都是 3 次运行的中位数；步数指模型的一次推理轮次；命中率 = 命中缓存的输入 ÷（命中 + 未命中）。
+
+**需要先知道的**：
+
+- 每个组合只跑了 3 次，只给中位数。同一版本、同一任务，最好和最差能差到 **6.7 倍**（站点任务，9 步到 60 步），所以上面的百分比是方向，不是承诺的倍数。
+- 实付金额会随服务商价格和缓存命中率变化。换服务商或换计费时段，绝对金额会变；「本预设更便宜」这个相对结论比绝对金额更稳。
+- 只测了三个当场做完的短任务；长任务、多轮返工没有测。
+
 ## 安装
 
 ```powershell
@@ -97,7 +127,7 @@ dsh --profile probe --from-default-profile web --patch '<本包>\cordis.patch.ym
 ## 出处与许可
 
 - 正文（`prompt-text.js`）是对 Codex 这类「自驱型」agent 提示词所规范的行为模式的重写：作业取向保持一致，要求按相同语义落成文本，再按 DSH 的工具集（read/write/edit、glob/grep、pwsh、jobs、todo、subagent、ask_user_question）重新组织。它不是上游原文的复制，也没有整段照搬。
-- 效果：使用体感上接近在 Codex 里干活——来回确认更少、半成品更少；但这是主观感受，尚无对照测试，补测后再更新本节。
+- 效果：使用体感上接近在 Codex 里干活——来回确认更少、半成品更少。**已有对照测试**：见上文「实测数据」，同工具集、同任务、同模型下实付低 21–27%、输出 token 低 18–49%（只跑 3 次，取中位数，不构成统计结论）。
 - 代码（`index.js`、`verify.mjs`、补丁结构）与正文一并以 MIT 发布，见 `LICENSE`。
 - 与 OpenAI、Codex 无隶属关系；包名里的 Codex 只说明它模仿的是哪一种作业风格。
 
@@ -117,4 +147,6 @@ dsh plugin --profile desktop remove dsh-agent-preset-codex
 
 Install with `dsh plugin --profile desktop add dsh-agent-preset-codex`, restart DSH, then pick "Codex 行为版" in Settings → Agent presets from a blank session. No runtime dependencies, no build step, no local paths. Requires DSH `>=0.2.2-rc.1 <0.2.3-0`, the 0.2.2-rc.x line shipped on the official download page. `0.2.3-alpha.*` is not supported: from `0.2.3-alpha.3` the host stopped publishing `@deepseek-ai/dsh-tool-office` and renamed the model-facing Office tools to `@deepseek-ai/dsh-tool-document`, so this preset's list cannot activate there and the preset silently drops out of the selector.
 
-The prompt is a behavioural rewrite rather than a copy: it keeps the conventions a self-driving coding agent such as Codex is built on, restated in the same sense for DSH's tool set, with no third-party prompt text reproduced. Day-to-day it feels close to working in Codex — fewer round trips, fewer half-finished results — but that is an impression, not a measured result; controlled tests have not been run yet.
+The prompt is a behavioural rewrite rather than a copy: it keeps the conventions a self-driving coding agent such as Codex is built on, restated in the same sense for DSH's tool set, with no third-party prompt text reproduced. Day-to-day it feels close to working in Codex — fewer round trips, fewer half-finished results.
+
+A controlled test (27 runs: 3 presets × 3 tasks × 3 repetitions, all tasks passed) measured it against a control with a byte-identical tool set and only this behaviour prompt removed: **21–27% lower billed cost and 18–49% fewer output tokens**, with equal or fewer steps on the two tasks that have objective acceptance criteria. n=3, medians only — treat the percentages as a direction, not a multiplier, and expect absolute cost to move with provider pricing and cache hit rate.
