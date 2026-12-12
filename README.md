@@ -1,6 +1,6 @@
 # dsh-agent-preset-codex
 
-> 版本 0.1.2 ｜ 面向 DeepSeek Harness 0.2.2-rc.x（不支持 0.2.3-alpha.*）｜ MIT ｜ 源码：<https://github.com/jclikegoodtea/dsh-agent-preset-codex>
+> 版本 0.1.3 ｜ 面向 DeepSeek Harness 0.2.2-rc.x（不支持 0.2.3-alpha.*）｜ MIT ｜ 源码：<https://github.com/jclikegoodtea/dsh-agent-preset-codex>
 
 给 DeepSeek Harness 增加一个 **「Codex 行为版」Agent 预设**：选中它，模型按这套作业方式来——先动手、后汇报，不自造阻塞，已授权的动作不再追问——而 DSH 的工具、工具描述、压缩策略、Plan Mode 全部保持官方原样。
 
@@ -150,3 +150,4 @@ Install with `dsh plugin --profile desktop add dsh-agent-preset-codex`, restart 
 The prompt is a behavioural rewrite rather than a copy: it keeps the conventions a self-driving coding agent such as Codex is built on, restated in the same sense for DSH's tool set, with no third-party prompt text reproduced. Day-to-day it feels close to working in Codex — fewer round trips, fewer half-finished results.
 
 A controlled test (27 runs: 3 presets × 3 tasks × 3 repetitions, all tasks passed) measured it against a control with a byte-identical tool set and only this behaviour prompt removed: **21–27% lower billed cost and 18–49% fewer output tokens**, with equal or fewer steps on the two tasks that have objective acceptance criteria. n=3, medians only — treat the percentages as a direction, not a multiplier, and expect absolute cost to move with provider pricing and cache hit rate.
+
