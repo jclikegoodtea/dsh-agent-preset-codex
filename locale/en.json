@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Codex behavior preset",
-    "description": "Adds an Agent preset that works the way Codex does: act first and report after, never invent a blocker, never re-ask for permission already granted. Tools match the DSH 0.2.2 standard preset without scheduled tasks, workflows, and subagent forks; tool descriptions and compaction stay official."
+    "title": "Codex behavior presets (two)",
+    "description": "Adds two Agent presets: Codex-lite runs on the host-native execution root, Codex-PTC-lite switches to PTC so the model sees run_code directly. Both work the way Codex does: act first and report after, never invent a blocker, never re-ask for permission already granted. Tools follow the DSH 0.3.0 standard preset with the rarely used groups removed; tool descriptions and compaction stay official."
   }
 }

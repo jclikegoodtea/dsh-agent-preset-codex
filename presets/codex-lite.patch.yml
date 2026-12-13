@@ -1,18 +1,18 @@
-# Codex behavior agent preset.
-# Inserts one @deepseek-ai/dsh-agent-preset declaration plus the prompt plugin this
-# package ships. The child plugin list mirrors the DSH 0.3.0 "standard" preset with
-# the scheduled-task, workflow and subagent-fork groups removed; tool descriptions and
-# compaction stay official. Regenerate this file when that upstream list changes.
+# Codex-lite agent preset.
+# One of the two presets this bundle ships. The child plugin list mirrors the DSH
+# 0.3.0 "standard" preset with the scheduled-task, workflow, subagent-fork and
+# plugin-market groups removed; tool descriptions and compaction stay official.
+# Regenerate this file when that upstream list changes.
 - insert:
-    - id: preset-codex-behavior
+    - id: preset-codex-lite
       name: '@deepseek-ai/dsh-agent-preset'
       config:
-        id: codex-behavior
+        id: codex-lite
         order: 9
-        name: Codex 行为版
-        description: '移植 Codex 的作业方式：先动手后汇报、不自造阻塞、授权即执行；工具集在 standard 上精简，工具描述保持官方。'
+        name: Codex-lite
+        description: 'Codex 的作业方式：先动手后汇报、不自造阻塞、授权即执行；工具集在 standard 上精简，工具描述保持官方。'
         plugins:
-          - id: codex-behavior-prompt
+          - id: codex-lite-prompt
             name: 'dsh-agent-preset-codex'
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'

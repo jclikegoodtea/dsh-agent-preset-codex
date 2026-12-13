@@ -1,36 +1,48 @@
 # dsh-agent-preset-codex
 
-> 版本 0.1.4 ｜ 面向 DeepSeek Harness 0.3.0-rc.1（0.2.2-rc.x 请用 0.1.3）｜ MIT ｜ 源码：<https://github.com/jclikegoodtea/dsh-agent-preset-codex>
+> 版本 0.2.0 ｜ 面向 DeepSeek Harness 0.3.0-rc.1（0.2.2-rc.x 请用 0.1.3）｜ MIT ｜ 源码：<https://github.com/jclikegoodtea/dsh-agent-preset-codex>
 
-给 DeepSeek Harness 增加一个 **「Codex 行为版」Agent 预设**：选中它，模型按这套作业方式来——先动手、后汇报，不自造阻塞，已授权的动作不再追问——而 DSH 的工具、工具描述、压缩策略、Plan Mode 全部保持官方原样。
+给 DeepSeek Harness 增加**两个**「Codex 行为版」Agent 预设，装一个包、出两个，各自独立出现在下拉里：
+
+| 预设 | preset id | 执行根 | 差别 |
+|---|---|---|---|
+| **Codex-lite** | `codex-lite` | 宿主默认（native） | 与 standard 相同，工具按原生方式逐个暴露 |
+| **Codex-PTC-lite** | `codex-ptc-lite` | `tool-registry-ptc` | 模型只直接看到 `run_code`，其余工具在程序里调用 |
+
+选中任一个，模型都按这套作业方式来——先动手、后汇报，不自造阻塞，已授权的动作不再追问——而 DSH 的工具描述、压缩策略、Plan Mode 全部保持官方原样。两个预设的子插件列表逐字相同，唯一差异就是 PTC 那条执行根，和官方 `ptc` 预设相对 `standard` 的差别是同一种做法；提示词也只有一份（`prompt-text.js`），两个预设共用。
 
 正文按 Codex 提示词所规范的作业模式写成：保留它的行为取向（先动手、做完再报、不自造阻塞、已授权不再追问），语义对齐，措辞与结构按 DSH 的工具集重写；详见文末「出处与许可」。
 
-装完之后它就是一个普通预设，和内置的 standard / ptc / minimal 并列，随时切回。
+装完之后它们就是两个普通预设，和内置的 standard / ptc / minimal 并列，随时切回。
 
 ## 它改了什么
 
 只改一处：系统提示里的**人设段**。
 
-| 系统提示的段 | 本预设 |
+| 系统提示的段 | 两个预设都一致 |
 |---|---|
 | `deployment:persona-prefix`（部署人设） | 换成按 Codex 作业约定重写的行为提示词，约 8.7 KB（118 行） |
-| `harness:identity`（"You are an AI agent powered by …"） | 置空，避免与新提示词重复 |
+| `harness:identity`（"You are an AI agent powered by …"） | 保留官方原句：先说明运行在什么 harness 上，再是这个工作区的人设，最后才是行为提示词 |
 | 工具描述 | 不动 |
 | 压缩策略 | 不动 |
 | Plan Mode | 不动 |
+
+PTC 版多做的事只有一件：把执行根换成 `tool-registry-ptc`，工具清单本身不变——模型看到的是 `run_code`，其余工具在程序里调。
+
+行为提示词的 `# Voice` 段规定了**工作产出**的表达方式：汇报、说明、结论、计划用精炼、准确、可读的中文，不长篇大论、不循环论证；代码、命令、路径、标识符与引用原文保持原样；用户或项目要求其它语言时跟随。这一段只管工作内容怎么写，不规定说话风格。
 
 工具描述刻意不覆盖：早先的 Claude 移植版用复制的工具描述覆盖 `glob` / `grep`，DSH 升级后描述与实现脱节，导致结果溢出落盘失效。本包不复制描述，因此不存在这种漂移。
 
 ## 工具集
 
-工具清单是 DSH 0.3.0 `standard` 预设的拷贝，去掉三组：
+工具清单是 DSH 0.3.0 `standard` 预设的拷贝，去掉四组：
 
 - `schedule_*`（定时任务）
 - `workflow`（工作流引擎）
 - `subagent_fork`（分叉子代理）
+- `tool-plugin-market`（插件市场工具，官方预设里本来就是 `disabled: true`）
 
-另外不带 `tool-plugin-market`（官方预设里本来就是 `disabled: true`，不贡献任何工具）。其余与 standard 一致，包括 `plan-mode`、压缩、`subagent`、文档（`tool-document`）、`tool-cordis` 与 Web 工具；`apply_patch` 跟随 standard 的默认（0.3.0 起默认开启）。
+其余与 standard 一致，包括 `plan-mode`、压缩、`subagent`、文档（`tool-document`）、`tool-cordis` 与 Web 工具；`apply_patch` 跟随 standard 的默认（0.3.0 起默认开启）。
 
 ## 实测数据（2026-12，27 次运行）
 
@@ -72,35 +84,35 @@ dsh plugin --profile desktop add dsh-agent-preset-codex
 
 也可以在 Web 端「插件」页里安装包名。**新包首次加载需要重启 DSH。**
 
-装完在「插件」页能看到标题「Codex 行为版预设」、说明与图标。
+装完在「插件」页能看到标题「Codex 行为版预设」、说明与图标；Agent 预设下拉里则多出 **Codex-lite** 与 **Codex-PTC-lite** 两项。
 
 ## 使用
 
 1. 打开**空白会话**（已发过话的会话不能换预设，会报 `agent-preset/locked`）。
-2. 设置 → Agent 预设 → 选「Codex 行为版」。
+2. 设置 → Agent 预设 → 选「Codex-lite」或「Codex-PTC-lite」。
 
-想让它成为新会话的默认值，把 `agent-preset-registry` 的 `selectedDefault` 改成 `codex-behavior`：
+想让它成为新会话的默认值，把 `agent-preset-registry` 的 `selectedDefault` 改成对应 id：
 
 ```yaml
 - id: agent-preset-registry
   name: '@deepseek-ai/dsh-agent-preset-registry'
   config:
     default: standard
-    selectedDefault: codex-behavior
+    selectedDefault: codex-lite
 ```
 
 ## 兼容性
 
 - `engines.dsh`: `>=0.3.0-rc.1 <0.4.0-0`，即 0.3.0 的 rc 线与后续 0.3.x。
 - **0.2.2-rc.x 及更早请用 0.1.3**。从 0.2.3-alpha.2 起，宿主把 `@deepseek-ai/dsh-tool-office` 改名为 `@deepseek-ai/dsh-tool-document`（工具同时由 `office_*` 改为 `document_*`），旧清单在新宿主上解析不到；而 `config.plugins` 是整体替换语义，一行失败整组预设就挂不上——表现是模式选择器里静默消失，日志里什么都没有。0.1.4 起本预设按 0.3.0 的清单重写。
-- 预设的 `config.plugins` 在 DSH 里是**整体替换**语义，所以清单必须自带全套。清单按 DSH 0.3.0 抄写：DSH 升级后若新增了工具，本预设**不会**自动获得，需要更新 `cordis.patch.yml` 的清单，或先切回 standard。
+- 预设的 `config.plugins` 在 DSH 里是**整体替换**语义，所以清单必须自带全套。清单按 DSH 0.3.0 抄写：DSH 升级后若新增了工具，本预设**不会**自动获得，需要更新 `presets/*.patch.yml` 的清单，或先切回 standard。
 - 面向 desktop / web profile。headless profile 没有文档服务时，`tool-document` 可能挂载失败；纯终端用途请改用 standard。
 
 ## 零依赖
 
 - `dependencies` 为空，无安装脚本，无编译步骤。运行时只用宿主自带的 `@deepseek-ai/*` 包。
 - 提示词内嵌在 `prompt-text.js` 里：不需要 Codex 客户端、`codex.exe` 或任何外部文件。
-- 不含本机绝对路径。`cordis.patch.yml` 里唯一的 `!!js` 表达式（技能目录定位）在宿主进程里求值。
+- 不含本机绝对路径。两份预设补丁里唯一的 `!!js` 表达式（技能目录定位）在宿主进程里求值。
 
 ## 自带校验
 
@@ -108,16 +120,16 @@ dsh plugin --profile desktop add dsh-agent-preset-codex
 node verify.mjs
 ```
 
-检查模块导出、两段注册、提示词正文关键条款、`files` 清单完整性，以及补丁里有没有本机路径或私有包名残留。
+检查模块导出、人设段注册、提示词正文关键条款、两份补丁的 id/order 与「除 PTC 执行根外逐字一致」、`files` 清单完整性，以及补丁里有没有本机路径或私有包名残留。
 
 再验证一次 DSH 侧的装配（不改动任何现有 profile）：
 
 ```powershell
 $env:DSH_HOME = '<一个临时目录>'
-dsh --profile probe --from-default-profile web --patch '<本包>\cordis.patch.yml' --dump-config
+dsh --profile probe --from-default-profile web --patch '<本包>\presets\codex-lite.patch.yml' --dump-config
 ```
 
-输出里应出现 `id: codex-behavior` 这一行及其子项。
+输出里应出现 `id: codex-lite` 这一行及其子项；换成 `codex-ptc-lite.patch.yml` 则应看到 `id: codex-ptc-lite` 与 `tool-registry-ptc`。
 
 ## 已知限制
 
@@ -145,12 +157,10 @@ dsh plugin --profile desktop remove dsh-agent-preset-codex
 
 ## English summary
 
-`dsh-agent-preset-codex` adds one Agent preset to DeepSeek Harness. The preset swaps the deployment persona section for a behaviour prompt built on the working conventions a self-driving coding agent such as Codex is designed around, and blanks the harness identity line; DSH tool descriptions, compaction, and plan mode stay untouched. The tool list mirrors the DSH 0.2.2 `standard` preset without scheduled tasks, workflows, and subagent forks.
+`dsh-agent-preset-codex` adds two Agent presets to DeepSeek Harness from one package: **Codex-lite** (`codex-lite`, host-native execution) and **Codex-PTC-lite** (`codex-ptc-lite`, execution through `tool-registry-ptc`, the way the shipped `ptc` preset differs from `standard`). Both swap the deployment persona section for a behaviour prompt built on the working conventions a self-driving coding agent such as Codex is designed around, and leave the harness identity line in place; DSH tool descriptions, compaction, and plan mode stay untouched. Their child plugin lists are byte-identical apart from the PTC execution root, and they share one prompt file. The tool list mirrors the DSH 0.3.0 `standard` preset without scheduled tasks, workflows, subagent forks, and the plugin-market tool.
 
-Install with `dsh plugin --profile desktop add dsh-agent-preset-codex`, restart DSH, then pick "Codex 行为版" in Settings → Agent presets from a blank session. No runtime dependencies, no build step, no local paths. Requires DSH `>=0.3.0-rc.1 <0.4.0-0`. For 0.2.2-rc.x use 0.1.3: the host renamed `@deepseek-ai/dsh-tool-office` to `@deepseek-ai/dsh-tool-document` (and the `office_*` tools to `document_*`) in 0.2.3-alpha.2, so the older list cannot activate on 0.3.x and the preset would silently drop out of the selector.
+Install with `dsh plugin --profile desktop add dsh-agent-preset-codex`, restart DSH, then pick "Codex-lite" or "Codex-PTC-lite" in Settings → Agent presets from a blank session. No runtime dependencies, no build step, no local paths. Requires DSH `>=0.3.0-rc.1 <0.4.0-0`. For 0.2.2-rc.x use 0.1.3: the host renamed `@deepseek-ai/dsh-tool-office` to `@deepseek-ai/dsh-tool-document` (and the `office_*` tools to `document_*`) in 0.2.3-alpha.2, so the older list cannot activate on 0.3.x and the preset would silently drop out of the selector.
 
 The prompt is a behavioural rewrite rather than a copy: it keeps the conventions a self-driving coding agent such as Codex is built on, restated in the same sense for DSH's tool set, with no third-party prompt text reproduced. Day-to-day it feels close to working in Codex — fewer round trips, fewer half-finished results.
 
 A controlled test run on DSH 0.2.2-rc.5 (27 runs: 3 presets × 3 tasks × 3 repetitions, all tasks passed) measured it against a control with a byte-identical tool set and only this behaviour prompt removed: **21–27% lower billed cost and 18–49% fewer output tokens**, with equal or fewer steps on the two tasks that have objective acceptance criteria. n=3, medians only — treat the percentages as a direction, not a multiplier, and expect absolute cost to move with provider pricing and cache hit rate.
-
-

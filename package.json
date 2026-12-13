@@ -1,8 +1,8 @@
 {
   "name": "dsh-agent-preset-codex",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Codex 行为版 Agent 预设：先动手后汇报、不自造阻塞、授权即执行；工具集在 standard 上精简，工具描述保持官方默认",
+  "description": "一包两个 Codex 行为预设：Codex-lite（原生执行根）与 Codex-PTC-lite（PTC 执行根）；工具集在 standard 上精简，工具描述保持官方默认",
   "license": "MIT",
   "author": "JClikeGoodTea",
   "repository": {
@@ -19,7 +19,8 @@
     "dsh-preset",
     "deepseek-harness",
     "agent-preset",
-    "codex"
+    "codex",
+    "ptc"
   ],
   "engines": {
     "dsh": ">=0.3.0-rc.1 <0.4.0-0"
@@ -27,7 +28,7 @@
   "exports": {
     ".": "./index.js",
     "./prompt-text.js": "./prompt-text.js",
-    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./presets/*.patch.yml": "./presets/*.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
@@ -35,7 +36,7 @@
   "files": [
     "index.js",
     "prompt-text.js",
-    "cordis.patch.yml",
+    "presets/*.patch.yml",
     "locale/*.json",
     "icon.svg",
     "verify.mjs",
@@ -47,9 +48,11 @@
   },
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml"
+      "patch": [
+        "./presets/codex-lite.patch.yml",
+        "./presets/codex-ptc-lite.patch.yml"
+      ]
     }
   }
 }
-
 

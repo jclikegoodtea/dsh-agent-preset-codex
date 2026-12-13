@@ -1,6 +1,6 @@
 /**
  * Codex behavior agent preset: swaps the deployment persona for the prompt this
- * bundle ships and drops the harness identity line, leaving every DSH tool, its
+ * bundle ships, leaving the harness identity line, every DSH tool, its
  * description, and the other prompt sections untouched.
  *
  * The behavior change rides on the persona text alone. Shadowing DSH tool
@@ -26,13 +26,6 @@ export const inject = ['systemPrompt'];
  * @param ctx - an agent-scope context owned by the selected preset revision.
  */
 export function apply(ctx) {
-  // Empty text is dropped at render, so this only removes the harness identity line.
-  ctx.effect(() => ctx.systemPrompt.section({
-    name: 'harness:identity',
-    order: ctx.systemPrompt.getSectionOrder('HARNESS_IDENTITY'),
-    text: '',
-  }), 'codex-prompt.identity()');
-
   ctx.effect(() => ctx.systemPrompt.section({
     name: 'deployment:persona-prefix',
     order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_PREFIX'),
