@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-preset-codex",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "description": "一包两个 Codex 行为预设：Codex-lite（原生执行根）与 Codex-PTC-lite（PTC 执行根）；工具集在 standard 上精简，工具描述保持官方默认",
   "license": "MIT",

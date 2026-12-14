@@ -1,6 +1,6 @@
 # dsh-agent-preset-codex
 
-> 版本 0.2.1 ｜ 面向 DeepSeek Harness 0.3.0-rc.1（0.2.2-rc.x 请用 0.1.3）｜ MIT ｜ 源码：<https://github.com/jclikegoodtea/dsh-agent-preset-codex>
+> 版本 0.2.2 ｜ 面向 DeepSeek Harness 0.3.0-rc.1（0.2.2-rc.x 请用 0.1.3）｜ MIT ｜ 源码：<https://github.com/jclikegoodtea/dsh-agent-preset-codex>
 
 给 DeepSeek Harness 增加**两个**「Codex 行为版」Agent 预设，装一个包、出两个，各自独立出现在下拉里：
 
@@ -37,7 +37,7 @@ PTC 版多做的事只有一件：把执行根换成 `tool-registry-ptc`，工�
 
 为给人设首句留位置，`# The last message` 由 `Lead with the outcome` 改为 outcome 落在第一句带内容的话上，人设开头可以排在它前面。
 
-**与人设的关系**：本预设占用的正是 `deployment:persona-prefix`——DSH 里放「部署人设」的那一段。选中它，这一段就整段换成行为提示词，**随预设携带的人设与行为约定会被顶掉**（老鲸鱼预设写在这一段的规矩同理）。工作区层面的 `# 工作区人设` 是另一段，由 `dsh-workspace-persona` 这类插件注入，不会被删；实测会话的顺序是「身份行 → 工作区人设 → 行为提示词」。Codex 版还把语气收了一道：`## Persona` 规定人设只作用于首句、尾句与工具调用之间的短句，正文平实；Claude 版没有这一条。
+**与人设的关系**：本预设占用系统提示里的 `deployment:persona-prefix`（部署人设那一格）。如果你在这一格里放了自定义的 AI 人设——自己的插件也好、改配置也好——会和这段行为提示词冲突：同一个位置只能有一段文字，装上本预设后由行为提示词接管，原来的人设被顶掉。想让人设和行为提示词并存，把人设放到另一个 `name` 的提示词段里。另外本预设把语气也收了一道：`## Persona` 规定人设只作用于回复首句、尾句与工具调用之间的短句，正文平实；Claude 版没有这一条。
 
 ## 工具集
 
