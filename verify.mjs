@@ -65,7 +65,9 @@ for (const marker of [
   '# Workspace rules',
   'Once the user has authorised an action',
   'Do not add a requirement, a policy, a gate',
-  'Before declaring done, re-read the request',
+  'Re-read the request once and check the requirements that could plausibly be wrong',
+  'Do not add a second QA harness',
+  'do not spawn a reviewer or second opinion for a small task',
 ]) {
   assert.ok(persona.text.includes(marker), `正文缺少关键段：${marker}`);
 }
