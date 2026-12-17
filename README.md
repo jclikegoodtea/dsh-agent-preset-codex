@@ -1,6 +1,6 @@
 # dsh-agent-preset-codex
 
-> 版本 0.2.3 ｜ 面向 DeepSeek Harness 0.3.0-rc.1（0.2.2-rc.x 请用 0.1.3）｜ MIT ｜ 源码：<https://github.com/jclikegoodtea/dsh-agent-preset-codex>
+> 版本 0.2.4 ｜ 面向 DeepSeek Harness 0.3.0-rc.1（0.2.2-rc.x 请用 0.1.3）｜ MIT ｜ 源码：<https://github.com/jclikegoodtea/dsh-agent-preset-codex>
 
 给 DeepSeek Harness 增加**两个**「Codex 行为版」Agent 预设，装一个包、出两个，各自独立出现在下拉里：
 
@@ -21,7 +21,7 @@
 
 | 系统提示的段 | 两个预设都一致 |
 |---|---|
-| `deployment:persona-prefix`（部署人设） | 换成按 Codex 作业约定重写的行为提示词，约 11 KB（138 行） |
+| `deployment:persona-prefix`（部署人设） | 换成按 Codex 作业约定重写的行为提示词，约 11 KB（142 行） |
 | `harness:identity`（"You are an AI agent powered by …"） | 不动 |
 | 工具描述 | 不动 |
 | 压缩策略 | 不动 |
@@ -50,6 +50,12 @@ PTC 版多做的事只有一件：把执行根换成 `tool-registry-ptc`，工�
 
 其余与 standard 一致，包括 `plan-mode`、压缩、`subagent`、文档（`tool-document`）、`tool-cordis` 与 Web 工具；`apply_patch` 跟随 standard 的默认（0.3.0 起默认开启）。
 
+## 0.2.4：浏览器工作优先使用 CUA
+
+针对受限权限（非 full-access）会话中模型偶尔改走 Edge 无头模式、在沙箱里碰壁的问题，在 `# Browser work` 加入一条选型规则：需要打开或操作网页时，直接使用本会话可用的 computer-use 工具（`cua_run_code`，或在提供 `cua` 时用它）；只有 CUA 不可用，或某条 CUA 路线失败且无法恢复时，才改用其他获准办法；用户拒绝的权限不得绕过。
+
+规则不枚举其他浏览器方式，也不重复宿主的“后台优先、少打扰”指引——CUA 手册已要求从最不打扰的 Level 4 开始。本版只新增这段行为提示词并同步校验断言，未改工具清单或执行机制；这一版尚未复测，下面的实测数据不包含它。
+
 ## 0.2.3：调整过度验证
 
 2026-12-15 晚在 `deepseek-V4.1-flash-1214` 上测试时观察到过度验证，这一版收紧了行为提示词里的验证与收尾表述：
@@ -65,7 +71,7 @@ PTC 版多做的事只有一件：把执行根换成 `tool-registry-ptc`，工�
 
 > 这组数据是在 **DSH 0.2.2-rc.5** 上测的（2026-12-12），0.3.0 尚未复测，先作参考。
 >
-> 这一版提示词后来又改过两轮：2026-12-14 晚补了 `## Persona`、工作过程的两个通道和「outcome 落在第一句带内容的话上」；2026-12-15 晚（0.2.3）针对 `deepseek-V4.1-flash-1214` 上观察到的过度验证收紧了验证与收尾表述。这些改动都没有复测。
+> 这一版提示词后来又改过三轮：2026-12-14 晚补了 `## Persona`、工作过程的两个通道和「outcome 落在第一句带内容的话上」；2026-12-15 晚（0.2.3）针对 `deepseek-V4.1-flash-1214` 上观察到的过度验证收紧了验证与收尾表述；2026-12-18（0.2.4）加入受限权限下的浏览器/CUA 选型规则。这些改动都没有复测。
 
 三个任务 × 三个版本 × 每个 3 次 = 27 次运行，同一台机器、同一模型（`deepseek-flash/high`）、同样的权限设置。每次新开一个会话，只发一次任务文本，跑完用同一个验收脚本判定。**三个任务全部通过**，所以下面比较的是花费，不是完成与否。
 
@@ -152,7 +158,7 @@ dsh --profile probe --from-default-profile web --patch '<本包>\presets\codex-l
 
 ## 已知限制
 
-- 正文约 11 KB（138 行），是 persona 段里偏长的那一档，每个请求都要付这笔固定成本。
+- 正文约 11 KB（142 行），是 persona 段里偏长的那一档，每个请求都要付这笔固定成本。
 - 本包只提供**行为层**。如果不做工具描述覆盖，工具本身的指导就到不了位——这是刻意的取舍，见上文「它改了什么」。
 - 只在 Windows 上实测；macOS / Linux 未测。
 - 预设本身不含任何业务逻辑，别指望它替你决定什么时候用哪个预设。
@@ -160,7 +166,7 @@ dsh --profile probe --from-default-profile web --patch '<本包>\presets\codex-l
 ## 出处与许可
 
 - 正文（`prompt-text.js`）是对 Codex 这类「自驱型」agent 提示词所规范的行为模式的重写：作业取向保持一致，要求按相同语义落成文本，再按 DSH 的工具集（read/write/edit、glob/grep、pwsh、jobs、todo、subagent、ask_user_question）重新组织。它不是上游原文的复制，也没有整段照搬。
-- 效果：使用体感上接近在 Codex 里干活——来回确认更少、半成品更少。**已有对照测试**：见上文「实测数据」，同工具集、同任务、同模型下实付低 21–27%、输出 token 低 18–49%（只跑 3 次，取中位数，不构成统计结论；数据来自 0.2.3 之前的提示词，后续改写未复测）。
+- 效果：使用体感上接近在 Codex 里干活——来回确认更少、半成品更少。**已有对照测试**：见上文「实测数据」，同工具集、同任务、同模型下实付低 21–27%、输出 token 低 18–49%（只跑 3 次，取中位数，不构成统计结论；数据来自 0.2.4 之前的提示词，后续改写未复测）。
 - 代码（`index.js`、`verify.mjs`、补丁结构）与正文一并以 MIT 发布，见 `LICENSE`。
 - 与 OpenAI、Codex 无隶属关系；包名里的 Codex 只说明它模仿的是哪一种作业风格。
 
@@ -183,5 +189,7 @@ Install with `dsh plugin --profile desktop add dsh-agent-preset-codex`, restart 
 The prompt is a behavioural rewrite rather than a copy: it keeps the conventions a self-driving coding agent such as Codex is built on, restated in the same sense for DSH's tool set, with no third-party prompt text reproduced. Day-to-day it feels close to working in Codex — fewer round trips, fewer half-finished results.
 
 Version 0.2.3 revises the prompt to curb over-verification observed on `deepseek-V4.1-flash-1214` on the evening of 2026-12-15: verification is scaled to the task, a small clear task stops after one targeted check against the stated requirements, and extra checks, QA harnesses, reviewer subagents or polish rounds need a concrete requirement or an observed failure. This revision has not been re-benchmarked; the measurements above predate it.
+
+Version 0.2.4 adds a Browser work rule for sandboxed sessions: when not in full-access mode and a task needs a browser, use the session's computer-use tools directly; if CUA is unavailable or cannot recover, continue with another permitted approach and never bypass a user denial. It does not enumerate browser alternatives or repeat the host's background-first CUA guidance. This revision has not been re-benchmarked.
 
 A controlled test run on DSH 0.2.2-rc.5 (27 runs: 3 presets × 3 tasks × 3 repetitions, all tasks passed) measured it against a control with a byte-identical tool set and only this behaviour prompt removed: **21–27% lower billed cost and 18–49% fewer output tokens**, with equal or fewer steps on the two tasks that have objective acceptance criteria. n=3, medians only — treat the percentages as a direction, not a multiplier, and expect absolute cost to move with provider pricing and cache hit rate.

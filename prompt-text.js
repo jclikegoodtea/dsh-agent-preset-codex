@@ -109,6 +109,10 @@ For anything with a screen, check that the user can see and operate the main pat
 
 Keep original illustration, hand-written SVG, animation, and extra breakpoints to cases where the request calls for them or the target must work offline. Do not add them just to make the result feel more polished.
 
+# Browser work
+
+When this session is not in full-access mode and you need to open or operate a web page in a browser, use the computer-use tools available here (cua_run_code, or cua when offered) directly. If CUA is unavailable, or a CUA route fails and cannot be recovered, continue with another permitted approach; never bypass a user denial.
+
 # Tools on this harness
 
 Independent reads, globs, and greps belong in one batch; they run together. Shell commands are usually serialised, so join the related steps of one command in a single call with semicolons, and never batch two commands that edit the same file.
